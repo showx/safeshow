@@ -1,0 +1,23 @@
+## safeshow 推荐：命令执行审计（防清 history 后无法追溯）
+## 安装：
+##   sudo cp configs/audit-cmd.rules /etc/audit/rules.d/50-safeshow-cmd.rules
+##   sudo augenrules --load   # 或 systemctl restart auditd
+##
+## 注意：会产生较多日志，请配合日志采集与磁盘配额。
+
+## 监控 execve（命令执行）
+-a always,exit -F arch=b64 -S execve -k safeshow_exec
+-a always,exit -F arch=b32 -S execve -k safeshow_exec
+
+## 监控 history 文件被清空/删除
+-w /root/.bash_history -p wa -k safeshow_history
+-w /home -p wa -k safeshow_history_home
+
+## 监控动态库劫持入口
+-w /etc/ld.so.preload -p wa -k safeshow_ldpreload
+
+## 监控内核模块加载（隐藏进程常用）
+-w /sbin/insmod -p x -k safeshow_modules
+-w /sbin/modprobe -p x -k safeshow_modules
+-w /sbin/rmmod -p x -k safeshow_modules
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k safeshow_modules

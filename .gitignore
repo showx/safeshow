@@ -1,0 +1,11 @@
+# binaries
+safeshow
+safeshow.exe
+safeshow-linux-*
+*.exe
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
